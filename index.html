@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarberPro — Gestão & Agendamento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-zinc-900/90 backdrop-blur border-b border-zinc-800 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-zinc-950 font-bold text-xl shadow-lg shadow-amber-500/20">
+          ✂
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="shop-name-display" class="font-bold text-lg tracking-tight text-white">Barbearia Corte Fino</h1>
+            <button onclick="openSettingsModal()" title="Editar dados" class="text-zinc-400 hover:text-amber-400 text-xs">✎</button>
+          </div>
+          <p class="text-xs text-zinc-400">Agendamentos & Caixa Integrado</p>
+        </div>
+      </div>
+
+      <!-- Links Redes Sociais no Topo -->
+      <div class="hidden md:flex items-center gap-2 text-xs">
+        <a id="top-wa-link" href="#" target="_blank" class="bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 px-3 py-1.5 rounded-lg transition font-medium">📲 WhatsApp</a>
+        <a id="top-ig-link" href="#" target="_blank" class="bg-pink-600/20 text-pink-400 hover:bg-pink-600/30 px-3 py-1.5 rounded-lg transition font-medium">📸 Instagram</a>
+      </div>
+
+      <!-- Alternador de Visão -->
+      <div class="bg-zinc-950 p-1 rounded-xl border border-zinc-800 flex items-center">
+        <button id="tab-client" onclick="switchView('client')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-amber-500 text-zinc-950 shadow">
+          Área do Cliente
+        </button>
+        <button id="tab-admin" onclick="switchView('admin')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-white flex items-center gap-1.5">
+          Painel do Barbeiro
+          <span id="pending-badge" class="bg-amber-500/20 text-amber-400 text-xs px-1.5 py-0.5 rounded-full font-semibold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== VISÃO DO CLIENTE ==================== -->
+    <section id="view-client" class="space-y-6">
+      <div class="bg-gradient-to-r from-zinc-900 to-zinc-900/60 border border-zinc-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Agendamento Online</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Garanta seu horário com estilo</h2>
+          <p class="text-sm text-zinc-400 mt-1">Escolha o serviço e o melhor horário e envie direto para o WhatsApp.</p>
+        </div>
+        <div class="flex flex-col gap-2 text-xs">
+          <div class="bg-zinc-950/80 border border-zinc-800 px-3.5 py-2 rounded-xl text-zinc-300">
+            🕒 Seg a Sáb: <strong class="text-white">09:00 às 18:00</strong>
+          </div>
+          <div class="flex gap-2">
+            <a id="hero-wa-btn" href="#" target="_blank" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-1.5 px-3 rounded-xl transition">WhatsApp</a>
+            <a id="hero-ig-btn" href="#" target="_blank" class="flex-1 text-center bg-pink-600 hover:bg-pink-500 text-white font-medium py-1.5 px-3 rounded-xl transition">Instagram</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Coluna Esquerda: Passos -->
+        <div class="lg:col-span-2 space-y-6">
+
+          <!-- Passo 1: Serviço -->
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+            <h3 class="font-semibold text-base text-white flex items-center gap-2 mb-4">
+              <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs flex items-center justify-center font-bold">1</span>
+              Escolha o Serviço
+            </h3>
+            <div id="services-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Passo 2: Data e Horário -->
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+            <h3 class="font-semibold text-base text-white flex items-center gap-2 mb-4">
+              <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs flex items-center justify-center font-bold">2</span>
+              Data e Horário Disponível (Seg a Sáb • 09h às 18h)
+            </h3>
+
+            <div id="quick-dates" class="flex gap-2 overflow-x-auto pb-2 mb-4 custom-scroll"></div>
+
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs text-zinc-400">Horários para <strong id="selected-date-label" class="text-zinc-200"></strong>:</span>
+              <span class="text-xs text-zinc-500">Cinza = Ocupado</span>
+            </div>
+            <div id="time-slots" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
+          </div>
+
+        </div>
+
+        <!-- Coluna Direita: Resumo & Dados -->
+        <div class="lg:col-span-1">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sticky top-24 space-y-4">
+            <h3 class="font-semibold text-base text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs flex items-center justify-center font-bold">3</span>
+              Seus Dados & Resumo
+            </h3>
+
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-zinc-400">Serviço:</span>
+                <span id="summary-service" class="font-medium text-white text-right">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-zinc-400">Data / Hora:</span>
+                <span id="summary-datetime" class="font-medium text-amber-400">—</span>
+              </div>
+              <div class="border-t border-zinc-800 pt-2 flex justify-between items-center">
+                <span class="text-zinc-400">Total:</span>
+                <span id="summary-price" class="text-lg font-bold text-emerald-400">R$ 0,00</span>
+              </div>
+            </div>
+
+            <form id="booking-form" onsubmit="confirmBooking(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1">Seu Nome *</label>
+                <input type="text" id="client-name" required placeholder="Ex: Lucas Silva"
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1">Seu WhatsApp / Telefone *</label>
+                <input type="tel" id="client-phone" required placeholder="(11) 99999-9999"
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1">Seu Instagram (opcional)</label>
+                <input type="text" id="client-instagram" placeholder="@seuusuario"
+                  class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+              </div>
+
+              <button type="submit"
+                class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-3 rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer">
+                Confirmar e Ir para o WhatsApp
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TELA DE LOGIN DO BARBEIRO ==================== -->
+    <section id="view-admin-login" class="hidden max-w-md mx-auto py-8">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-5 shadow-xl">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl mx-auto font-bold">
+            🔒
+          </div>
+          <h2 class="text-xl font-bold text-white">Acesso do Barbeiro</h2>
+          <p class="text-xs text-zinc-400">Entre com o e-mail e a senha para ver vendas, lucro e agenda.</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">E-mail de Acesso</label>
+            <input type="email" id="admin-email-input" required placeholder="joaohenriquepamplonass@gmail.com"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Senha</label>
+            <input type="password" id="admin-password-input" required placeholder="••••••••••••"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <p id="admin-login-error" class="text-xs text-red-400 hidden">E-mail ou senha incorretos.</p>
+          <button type="submit"
+            class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-2.5 rounded-xl transition cursor-pointer">
+            Entrar no Painel
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL DO BARBEIRO (ADMIN) ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+
+      <!-- Barra superior de controle do Admin -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+        <div class="flex gap-2 overflow-x-auto">
+          <button onclick="switchAdminTab('agenda')" id="subtab-agenda" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-zinc-950 transition">📅 Agenda & Caixa</button>
+          <button onclick="switchAdminTab('financeiro')" id="subtab-financeiro" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition">💰 Lucro & Cortes Mais Vendidos</button>
+          <button onclick="switchAdminTab('produtos')" id="subtab-produtos" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition">🧴 Estoque & Vendas de Produtos</button>
+        </div>
+        <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition">
+          Sair do Painel
+        </button>
+      </div>
+
+      <!-- ABA 1: AGENDA -->
+      <div id="admin-section-agenda" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Agendados do Dia</p>
+            <p id="kpi-count" class="text-2xl font-bold text-white mt-1">0</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Faturamento Previsto</p>
+            <p id="kpi-expected" class="text-2xl font-bold text-amber-400 mt-1">R$ 0,00</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Caixa Recebido Hoje</p>
+            <p id="kpi-completed" class="text-2xl font-bold text-emerald-400 mt-1">R$ 0,00</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Atendimentos OK</p>
+            <p id="kpi-done-count" class="text-2xl font-bold text-zinc-200 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Filtrar Data</label>
+              <input type="date" id="admin-filter-date" onchange="renderAdmin()"
+                class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openSettingsModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium px-3.5 py-2.5 rounded-xl transition">
+              ⚙ Configurações
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+            <h3 class="font-semibold text-white">Agenda & Caixa do Dia</h3>
+            <span id="admin-date-title" class="text-xs text-zinc-400"></span>
+          </div>
+          <div id="admin-bookings-list" class="divide-y divide-zinc-800"></div>
+        </div>
+      </div>
+
+      <!-- ABA 2: FINANCEIRO, LUCRO & CORTES MAIS VENDIDOS -->
+      <div id="admin-section-financeiro" class="hidden space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <span class="text-xs text-emerald-400 font-semibold">PIX</span>
+            <p id="fin-pix" class="text-2xl font-bold text-white mt-1">R$ 0,00</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <span class="text-xs text-blue-400 font-semibold">Débito</span>
+            <p id="fin-deb" class="text-2xl font-bold text-white mt-1">R$ 0,00</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <span class="text-xs text-purple-400 font-semibold">Crédito</span>
+            <p id="fin-cred" class="text-2xl font-bold text-white mt-1">R$ 0,00</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <span class="text-xs text-amber-400 font-semibold">Dinheiro</span>
+            <p id="fin-din" class="text-2xl font-bold text-white mt-1">R$ 0,00</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+            <h3 class="font-semibold text-white">Lucro & Vendas</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                <span class="text-zinc-400">Faturamento Bruto:</span>
+                <span id="summary-bruto" class="font-bold text-emerald-400">R$ 0,00</span>
+              </div>
+              <div class="flex justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                <span class="text-zinc-400">Vendas de Produtos:</span>
+                <span id="summary-produtos" class="font-bold text-blue-400">R$ 0,00</span>
+              </div>
+              <div class="flex justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                <span class="text-zinc-400">Total de Despesas:</span>
+                <span id="summary-despesas" class="font-bold text-red-400">R$ 0,00</span>
+              </div>
+              <div class="flex justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                <span class="text-zinc-400">Lucro Líquido Real:</span>
+                <span id="summary-lucro" class="font-bold text-amber-400 text-lg">R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+            <h3 class="font-semibold text-white">Cortes & Serviços Mais Vendidos</h3>
+            <p class="text-xs text-zinc-400">Veja o que mais sai para focar no que dá mais retorno.</p>
+            <div id="top-services-list" class="space-y-2.5 text-sm"></div>
+          </div>
+
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+            <h3 class="font-semibold text-white">Lançar Nova Despesa</h3>
+            <form onsubmit="addExpense(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Descrição</label>
+                <input type="text" id="exp-desc" required placeholder="Ex: Compra de Lâminas / Aluguel" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1">Valor (R$)</label>
+                  <input type="number" step="0.01" id="exp-val" required placeholder="0.00" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1">Data</label>
+                  <input type="date" id="exp-date" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold py-2.5 rounded-xl text-xs transition">Lançar Despesa</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-zinc-800"><h3 class="font-semibold text-white">Histórico de Despesas</h3></div>
+          <div id="expenses-list" class="divide-y divide-zinc-800"></div>
+        </div>
+      </div>
+
+      <!-- ABA 3: ESTOQUE & PRODUTOS -->
+      <div id="admin-section-produtos" class="hidden space-y-6">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+          <h3 class="font-semibold text-white">Cadastrar Produto para Venda</h3>
+          <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="text" id="prod-name" required placeholder="Nome (ex: Pomada Efeito Matte)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white sm:col-span-2" />
+            <input type="number" step="0.01" id="prod-price" required placeholder="Preço (R$)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+            <input type="number" id="prod-stock" required placeholder="Qtd Estoque" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+            <button type="submit" class="sm:col-span-4 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-2.5 rounded-xl text-sm transition">Cadastrar Produto</button>
+          </form>
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-zinc-800"><h3 class="font-semibold text-white">Estoque Atual & Venda Rápida</h3></div>
+          <div id="products-list" class="divide-y divide-zinc-800"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODAL DE SUCESSO DO CLIENTE -->
+  <div id="success-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mx-auto">✓</div>
+      <h3 class="text-xl font-bold text-white">Horário Reservado com Sucesso!</h3>
+      <p id="modal-booking-details" class="text-sm text-zinc-300 leading-relaxed"></p>
+      <div class="pt-2 flex flex-col gap-2">
+        <a id="whatsapp-share-btn" href="#" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+          📲 Abrir Conversa no WhatsApp do Barbeiro
+        </a>
+        <button onclick="closeSuccessModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium py-2.5 rounded-xl transition">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PAGAMENTO (PIX, DÉBITO, CRÉDITO, DINHEIRO) -->
+  <div id="payment-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-white">Escolha a Forma de Pagamento</h3>
+      <p id="payment-modal-info" class="text-xs text-zinc-400"></p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="confirmPayment('Pix')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition text-sm">💚 Pix</button>
+        <button onclick="confirmPayment('Débito')" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition text-sm">💳 Débito</button>
+        <button onclick="confirmPayment('Crédito')" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition text-sm">💳 Crédito</button>
+        <button onclick="confirmPayment('Dinheiro')" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-3 rounded-xl transition text-sm">💵 Dinheiro</button>
+      </div>
+      <button onclick="closePaymentModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 py-2 rounded-xl text-xs mt-2">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIGURAÇÕES DA LOJA -->
+  <div id="settings-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="font-bold text-lg text-white">Configurações da Barbearia</h3>
+        <button onclick="closeSettingsModal()" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Nome da Barbearia</label>
+          <input type="text" id="cfg-shop-name" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">WhatsApp do Barbeiro (com DDD)</label>
+            <input type="text" id="cfg-shop-phone" placeholder="5511999999999" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Instagram (@)</label>
+            <input type="text" id="cfg-shop-instagram" placeholder="barbeariacortefino" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <button onclick="saveShopInfo()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs px-4 py-2 rounded-xl">Salvar Informações</button>
+      </div>
+
+      <div class="border-t border-zinc-800 pt-4 space-y-3">
+        <h4 class="font-semibold text-sm text-white">Gerenciar Serviços & Preços Exatos</h4>
+        <div id="cfg-services-list" class="space-y-2"></div>
+        <div class="grid grid-cols-12 gap-2 pt-2">
+          <input type="text" id="new-srv-name" placeholder="Nome do Serviço" class="col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="number" id="new-srv-price" placeholder="R$" class="col-span-3 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <button onclick="addNewService()" class="col-span-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
